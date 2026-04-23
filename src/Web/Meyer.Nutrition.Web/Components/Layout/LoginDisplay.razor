@@ -1,0 +1,14 @@
+<AuthorizeView>
+    <Authorized>
+        <a href="/Identity/Account/Manage">Bonjour, @context.User.Identity!.Name</a>
+        <form action="/Identity/Account/Logout" method="post">
+            <AntiforgeryToken />
+            <input type="hidden" name="returnUrl" value="/" />
+            <button type="submit" class="btn btn-link">Se déconnecter</button>
+        </form>
+    </Authorized>
+    <NotAuthorized>
+        <a href="/Identity/Account/Register">S'inscrire</a>
+        <a href="/Identity/Account/Login">Se connecter</a>
+    </NotAuthorized>
+</AuthorizeView>

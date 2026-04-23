@@ -1,0 +1,41 @@
+﻿<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">Meyer.Nutrition</a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill" aria-hidden="true"></span> Accueil
+            </NavLink>
+        </div>
+
+        <AuthorizeView Roles="Athlete,Coach,Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="dashboard">
+                    <span class="bi bi-speedometer2" aria-hidden="true"></span> Dashboard
+                </NavLink>
+            </div>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Coach,Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="coach/athletes">
+                    <span class="bi bi-people-fill" aria-hidden="true"></span> Mes athlètes
+                </NavLink>
+            </div>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="foods">
+                    <span class="bi bi-database-fill" aria-hidden="true"></span> Base alimentaire
+                </NavLink>
+            </div>
+        </AuthorizeView>
+    </nav>
+</div>

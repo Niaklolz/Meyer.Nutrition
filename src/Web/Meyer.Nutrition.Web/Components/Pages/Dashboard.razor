@@ -1,0 +1,19 @@
+@page "/dashboard"
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+<PageTitle>Dashboard — Meyer.Nutrition</PageTitle>
+
+<h1>Dashboard</h1>
+
+<AuthorizeView Roles="Coach">
+    <p>Bienvenue, Coach. Gérez vos athlètes et leurs plans nutritionnels.</p>
+</AuthorizeView>
+
+<AuthorizeView Roles="Athlete">
+    <p>Bienvenue. Consultez et suivez vos plans nutritionnels hebdomadaires.</p>
+</AuthorizeView>
+
+<AuthorizeView Roles="Admin">
+    <p>Administration — gérez la base alimentaire et les utilisateurs.</p>
+</AuthorizeView>

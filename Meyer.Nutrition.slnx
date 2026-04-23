@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/AppHost/">
+    <Project Path="src/AppHost/Meyer.Nutrition.AppHost/Meyer.Nutrition.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/src/ServiceDefaults/">
+    <Project Path="src/ServiceDefaults/Meyer.Nutrition.ServiceDefaults/Meyer.Nutrition.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Meyer.Nutrition.SharedKernel/Meyer.Nutrition.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Web/">
+    <Project Path="src/Web/Meyer.Nutrition.Web/Meyer.Nutrition.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/UnitTests/">
+    <Project Path="tests/UnitTests/Meyer.Nutrition.SharedKernel.Tests/Meyer.Nutrition.SharedKernel.Tests.csproj" />
+  </Folder>
+</Solution>

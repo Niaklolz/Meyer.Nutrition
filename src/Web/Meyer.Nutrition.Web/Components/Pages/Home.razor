@@ -1,0 +1,16 @@
+﻿@page "/"
+
+<PageTitle>Meyer.Nutrition</PageTitle>
+
+<h1>Meyer.Nutrition</h1>
+<p>Application de planification nutritionnelle pour sportifs.</p>
+
+<AuthorizeView>
+    <Authorized>
+        <a href="/dashboard" class="btn btn-primary">Accéder au dashboard</a>
+    </Authorized>
+    <NotAuthorized>
+        <a href="/Identity/Account/Login" class="btn btn-primary">Se connecter</a>
+        <a href="/Identity/Account/Register" class="btn btn-outline-secondary ms-2">Créer un compte</a>
+    </NotAuthorized>
+</AuthorizeView>
