@@ -1,0 +1,139 @@
+@page "/plans/generate"
+@attribute [Authorize(Roles = "Coach,Admin")]
+@rendermode InteractiveServer
+@inject IMessageBus Bus
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Génération nutritionnelle — Meyer.Nutrition</PageTitle>
+
+<h1>Génération (OR-Tools)</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+@if (!string.IsNullOrEmpty(_info))
+{
+    <div class="alert alert-success" role="alert">@_info</div>
+}
+
+<section class="mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-2">
+            <label class="form-label">Objectif kcal</label>
+            <input type="number" class="form-control" @bind="_targetKcal" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Protéines min (g)</label>
+            <input type="number" class="form-control" @bind="_minProtein" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Max grammes / aliment</label>
+            <input type="number" class="form-control" @bind="_maxGrams" />
+        </div>
+        <div class="col-md-3">
+            <button type="button" class="btn btn-primary w-100" @onclick="RunAsync" disabled="@_busy">Lancer l’optimisation</button>
+        </div>
+    </div>
+</section>
+
+@if (_foods.Count > 0)
+{
+    <p class="text-muted small">@(_foods.Count) aliments chargés depuis la base.</p>
+}
+
+@if (_resultRows.Count > 0)
+{
+    <h2 class="h5">Quantités suggérées</h2>
+    <ul class="list-group">
+        @foreach (var row in _resultRows)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@row.Name</span>
+                <span>@row.Grams.ToString("0.##") g</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private bool _busy;
+    private string? _error;
+    private string? _info;
+    private string? _athleteUserId;
+    private decimal _targetKcal = 1700m;
+    private decimal _minProtein = 100m;
+    private decimal _maxGrams = 600m;
+
+    private IReadOnlyList<FoodListItemDto> _foods = [];
+    private List<ResultRow> _resultRows = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = await UserManager.GetUserAsync(state.User);
+        _athleteUserId = user?.Id;
+
+        _foods = await Bus.InvokeAsync<IReadOnlyList<FoodListItemDto>>(new GetFoodListQuery());
+    }
+
+    private async Task RunAsync()
+    {
+        if (_athleteUserId is null)
+            return;
+
+        _busy = true;
+        _error = null;
+        _info = null;
+        _resultRows.Clear();
+        try
+        {
+            var inputs = _foods
+                .Where(f => f.ServingValueG > 0)
+                .Select(f =>
+                {
+                    var factor = 100m / f.ServingValueG;
+                    return new OptimizationFoodInput(
+                        f.Id,
+                        f.Name,
+                        f.Calories * factor,
+                        f.ProteinsG * factor,
+                        f.CarbsG * factor,
+                        f.FatsG * factor);
+                })
+                .ToList();
+
+            if (inputs.Count == 0)
+            {
+                _error = "Aucun aliment exploitable (portion invalide).";
+                return;
+            }
+
+            var result = await Bus.InvokeAsync<DailyOptimizationResultDto>(new RunDailyOptimizationCommand(
+                _athleteUserId,
+                _targetKcal,
+                _minProtein,
+                _maxGrams,
+                inputs));
+
+            foreach (var (foodId, grams) in result.GramsByFoodId)
+            {
+                var name = _foods.FirstOrDefault(f => f.Id == foodId)?.Name ?? foodId.ToString();
+                _resultRows.Add(new ResultRow(name, grams));
+            }
+
+            _info = $"Optimisation terminée (run {result.RunId:N}).";
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed record ResultRow(string Name, decimal Grams);
+}
