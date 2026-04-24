@@ -1,0 +1,187 @@
+@page "/foods"
+@attribute [Authorize(Roles = "Admin")]
+@rendermode InteractiveServer
+@inject IMessageBus Bus
+
+<PageTitle>Base alimentaire — Meyer.Nutrition</PageTitle>
+
+<h1>Base alimentaire</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+@if (!string.IsNullOrEmpty(_info))
+{
+    <div class="alert alert-success" role="alert">@_info</div>
+}
+
+<section class="mb-4">
+    <h2 class="h4">Ajouter un aliment personnalisé</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Nom</label>
+            <input class="form-control" @bind="_newName" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">kcal</label>
+            <input type="number" step="0.1" class="form-control" @bind="_newCalories" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Prot. (g)</label>
+            <input type="number" step="0.1" class="form-control" @bind="_newProteins" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Gluc. (g)</label>
+            <input type="number" step="0.1" class="form-control" @bind="_newCarbs" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Lip. (g)</label>
+            <input type="number" step="0.1" class="form-control" @bind="_newFats" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Fib. (g)</label>
+            <input type="number" step="0.1" class="form-control" @bind="_newFiber" />
+        </div>
+        <div class="col-md-1">
+            <label class="form-label">Portion (g)</label>
+            <input type="number" step="1" class="form-control" @bind="_newServingG" />
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-primary w-100" @onclick="AddCustomAsync" disabled="@_busy">Ajouter</button>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <h2 class="h4">Importer depuis Open Food Facts</h2>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Terme de recherche</label>
+            <input class="form-control" @bind="_searchTerms" placeholder="Ex. yaourt" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Nombre max.</label>
+            <input type="number" class="form-control" @bind="_pageSize" />
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-secondary w-100" @onclick="ImportAsync" disabled="@_busy">Importer</button>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="h4">Aliments enregistrés</h2>
+    @if (_items.Count == 0)
+    {
+        <p>Aucun aliment pour le moment.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-sm">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Source</th>
+                        <th>kcal</th>
+                        <th>Prot.</th>
+                        <th>Gluc.</th>
+                        <th>Lip.</th>
+                        <th>Fib.</th>
+                        <th>Portion</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in _items)
+                    {
+                        <tr>
+                            <td>@f.Name</td>
+                            <td>@f.Source</td>
+                            <td>@f.Calories.ToString("0.##")</td>
+                            <td>@f.ProteinsG.ToString("0.##")</td>
+                            <td>@f.CarbsG.ToString("0.##")</td>
+                            <td>@f.FatsG.ToString("0.##")</td>
+                            <td>@f.FiberG.ToString("0.##")</td>
+                            <td>@f.ServingValueG.ToString("0.##") g</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@code {
+    private bool _busy;
+    private string? _error;
+    private string? _info;
+    private IReadOnlyList<FoodListItemDto> _items = [];
+
+    private string _newName = string.Empty;
+    private decimal _newCalories;
+    private decimal _newProteins;
+    private decimal _newCarbs;
+    private decimal _newFats;
+    private decimal _newFiber;
+    private decimal _newServingG = 100m;
+
+    private string _searchTerms = string.Empty;
+    private int _pageSize = 5;
+
+    protected override async Task OnInitializedAsync() => await RefreshAsync();
+
+    private async Task RefreshAsync()
+    {
+        _items = await Bus.InvokeAsync<IReadOnlyList<FoodListItemDto>>(new GetFoodListQuery());
+    }
+
+    private async Task AddCustomAsync()
+    {
+        _busy = true;
+        _error = null;
+        _info = null;
+        try
+        {
+            await Bus.InvokeAsync(new AddCustomFoodCommand(
+                _newName,
+                _newCalories,
+                _newProteins,
+                _newCarbs,
+                _newFats,
+                _newFiber,
+                _newServingG));
+            _info = "Aliment ajouté.";
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ImportAsync()
+    {
+        _busy = true;
+        _error = null;
+        _info = null;
+        try
+        {
+            var result = await Bus.InvokeAsync<ImportFoodsResult>(new ImportFoodsFromOpenFoodFactsCommand(_searchTerms, _pageSize));
+            _info = $"Import terminé : {result.Imported} ajouté(s), {result.Skipped} ignoré(s).";
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
