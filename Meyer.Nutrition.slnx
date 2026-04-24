@@ -12,8 +12,34 @@
   <Folder Name="/src/Web/">
     <Project Path="src/Web/Meyer.Nutrition.Web/Meyer.Nutrition.Web.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/">
+    <Folder Name="/src/Modules/FoodDatabase/">
+      <Project Path="src/Modules/FoodDatabase/Meyer.Nutrition.FoodDatabase.Domain/Meyer.Nutrition.FoodDatabase.Domain.csproj" />
+      <Project Path="src/Modules/FoodDatabase/Meyer.Nutrition.FoodDatabase.Application/Meyer.Nutrition.FoodDatabase.Application.csproj" />
+      <Project Path="src/Modules/FoodDatabase/Meyer.Nutrition.FoodDatabase.Infrastructure/Meyer.Nutrition.FoodDatabase.Infrastructure.csproj" />
+    </Folder>
+    <Folder Name="/src/Modules/UserManagement/">
+      <Project Path="src/Modules/UserManagement/Meyer.Nutrition.UserManagement.Domain/Meyer.Nutrition.UserManagement.Domain.csproj" />
+      <Project Path="src/Modules/UserManagement/Meyer.Nutrition.UserManagement.Application/Meyer.Nutrition.UserManagement.Application.csproj" />
+      <Project Path="src/Modules/UserManagement/Meyer.Nutrition.UserManagement.Infrastructure/Meyer.Nutrition.UserManagement.Infrastructure.csproj" />
+    </Folder>
+    <Folder Name="/src/Modules/OptimizationEngine/">
+      <Project Path="src/Modules/OptimizationEngine/Meyer.Nutrition.OptimizationEngine.Domain/Meyer.Nutrition.OptimizationEngine.Domain.csproj" />
+      <Project Path="src/Modules/OptimizationEngine/Meyer.Nutrition.OptimizationEngine.Application/Meyer.Nutrition.OptimizationEngine.Application.csproj" />
+      <Project Path="src/Modules/OptimizationEngine/Meyer.Nutrition.OptimizationEngine.Infrastructure/Meyer.Nutrition.OptimizationEngine.Infrastructure.csproj" />
+    </Folder>
+    <Folder Name="/src/Modules/MealPlanning/">
+      <Project Path="src/Modules/MealPlanning/Meyer.Nutrition.MealPlanning.Domain/Meyer.Nutrition.MealPlanning.Domain.csproj" />
+      <Project Path="src/Modules/MealPlanning/Meyer.Nutrition.MealPlanning.Application/Meyer.Nutrition.MealPlanning.Application.csproj" />
+      <Project Path="src/Modules/MealPlanning/Meyer.Nutrition.MealPlanning.Infrastructure/Meyer.Nutrition.MealPlanning.Infrastructure.csproj" />
+    </Folder>
+  </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/UnitTests/">
     <Project Path="tests/UnitTests/Meyer.Nutrition.SharedKernel.Tests/Meyer.Nutrition.SharedKernel.Tests.csproj" />
+    <Project Path="tests/UnitTests/Meyer.Nutrition.FoodDatabase.Tests/Meyer.Nutrition.FoodDatabase.Tests.csproj" />
+    <Project Path="tests/UnitTests/Meyer.Nutrition.UserManagement.Tests/Meyer.Nutrition.UserManagement.Tests.csproj" />
+    <Project Path="tests/UnitTests/Meyer.Nutrition.OptimizationEngine.Tests/Meyer.Nutrition.OptimizationEngine.Tests.csproj" />
+    <Project Path="tests/UnitTests/Meyer.Nutrition.MealPlanning.Tests/Meyer.Nutrition.MealPlanning.Tests.csproj" />
   </Folder>
 </Solution>
