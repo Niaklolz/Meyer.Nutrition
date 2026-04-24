@@ -413,6 +413,9 @@ FodyWeavers.xsd
 # Aspire
 .aspire/
 
+# Local test coverage output
+TestResults/
+
 # Windows Installer files from build outputs
 *.cab
 *.msi

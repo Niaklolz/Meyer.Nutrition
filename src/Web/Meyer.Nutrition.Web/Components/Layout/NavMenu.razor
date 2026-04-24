@@ -20,12 +20,27 @@
                     <span class="bi bi-speedometer2" aria-hidden="true"></span> Dashboard
                 </NavLink>
             </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="profile">
+                    <span class="bi bi-person-badge" aria-hidden="true"></span> Profil athlète
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="plans">
+                    <span class="bi bi-calendar-week" aria-hidden="true"></span> Plans
+                </NavLink>
+            </div>
         </AuthorizeView>
 
         <AuthorizeView Roles="Coach,Admin">
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="coach/athletes">
                     <span class="bi bi-people-fill" aria-hidden="true"></span> Mes athlètes
+                </NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="plans/generate">
+                    <span class="bi bi-lightning-charge-fill" aria-hidden="true"></span> Génération
                 </NavLink>
             </div>
         </AuthorizeView>

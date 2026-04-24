@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Meyer.Nutrition.FoodDatabase.Domain\Meyer.Nutrition.FoodDatabase.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Meyer.Nutrition.SharedKernel\Meyer.Nutrition.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

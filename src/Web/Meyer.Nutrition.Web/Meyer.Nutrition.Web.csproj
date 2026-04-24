@@ -4,18 +4,28 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="MongoDB.Driver" />
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" />
-    <PackageReference Include="MediatR" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="WolverineFx" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\Modules\FoodDatabase\Meyer.Nutrition.FoodDatabase.Application\Meyer.Nutrition.FoodDatabase.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\FoodDatabase\Meyer.Nutrition.FoodDatabase.Infrastructure\Meyer.Nutrition.FoodDatabase.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\MealPlanning\Meyer.Nutrition.MealPlanning.Application\Meyer.Nutrition.MealPlanning.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\MealPlanning\Meyer.Nutrition.MealPlanning.Infrastructure\Meyer.Nutrition.MealPlanning.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\OptimizationEngine\Meyer.Nutrition.OptimizationEngine.Application\Meyer.Nutrition.OptimizationEngine.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\OptimizationEngine\Meyer.Nutrition.OptimizationEngine.Infrastructure\Meyer.Nutrition.OptimizationEngine.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\UserManagement\Meyer.Nutrition.UserManagement.Application\Meyer.Nutrition.UserManagement.Application.csproj" />
+    <ProjectReference Include="..\..\Modules\UserManagement\Meyer.Nutrition.UserManagement.Infrastructure\Meyer.Nutrition.UserManagement.Infrastructure.csproj" />
     <ProjectReference Include="..\..\ServiceDefaults\Meyer.Nutrition.ServiceDefaults\Meyer.Nutrition.ServiceDefaults.csproj" />
     <ProjectReference Include="..\..\Shared\Meyer.Nutrition.SharedKernel\Meyer.Nutrition.SharedKernel.csproj" />
   </ItemGroup>

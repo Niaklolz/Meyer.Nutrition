@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Shared\Meyer.Nutrition.SharedKernel\Meyer.Nutrition.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

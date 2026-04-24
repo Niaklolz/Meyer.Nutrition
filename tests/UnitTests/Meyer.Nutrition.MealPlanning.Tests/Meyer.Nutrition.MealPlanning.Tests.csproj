@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Modules\MealPlanning\Meyer.Nutrition.MealPlanning.Application\Meyer.Nutrition.MealPlanning.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Modules\MealPlanning\Meyer.Nutrition.MealPlanning.Domain\Meyer.Nutrition.MealPlanning.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Google.OrTools" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Meyer.Nutrition.OptimizationEngine.Domain\Meyer.Nutrition.OptimizationEngine.Domain.csproj" />
+    <ProjectReference Include="..\..\..\Shared\Meyer.Nutrition.SharedKernel\Meyer.Nutrition.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>
