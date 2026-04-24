@@ -1,0 +1,169 @@
+@page "/profile"
+@attribute [Authorize(Roles = "Athlete,Coach,Admin")]
+@rendermode InteractiveServer
+@inject IMessageBus Bus
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Profil athlète — Meyer.Nutrition</PageTitle>
+
+<h1>Profil athlète</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+@if (!string.IsNullOrEmpty(_info))
+{
+    <div class="alert alert-success" role="alert">@_info</div>
+}
+
+@if (_loading)
+{
+    <p>Chargement…</p>
+}
+else
+{
+    <EditForm Model="_model" OnValidSubmit="SaveAsync">
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label">Sport</label>
+                <InputSelect class="form-select" @bind-Value="_model.Sport">
+                    @foreach (var v in Enum.GetValues<SportType>())
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Intensité</label>
+                <InputSelect class="form-select" @bind-Value="_model.Intensity">
+                    @foreach (var v in Enum.GetValues<TrainingIntensity>())
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Objectif</label>
+                <InputSelect class="form-select" @bind-Value="_model.Objective">
+                    @foreach (var v in Enum.GetValues<NutritionObjective>())
+                    {
+                        <option value="@v">@v</option>
+                    }
+                </InputSelect>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check">
+                    <InputCheckbox class="form-check-input" id="isMale" @bind-Value="_model.IsMale" />
+                    <label class="form-check-label" for="isMale">Profil masculin (Mifflin–St Jeor)</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Âge</label>
+                <InputNumber class="form-control" @bind-Value="_model.AgeYears" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Poids (kg)</label>
+                <InputNumber class="form-control" @bind-Value="_model.WeightKg" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Taille (cm)</label>
+                <InputNumber class="form-control" @bind-Value="_model.HeightCm" />
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100" disabled="@_busy">Enregistrer</button>
+            </div>
+        </div>
+    </EditForm>
+
+    @if (_tdee is not null)
+    {
+        <p class="mt-3"><strong>TDEE estimé :</strong> @_tdee kcal / jour</p>
+    }
+}
+
+@code {
+    private bool _busy;
+    private bool _loading = true;
+    private string? _error;
+    private string? _info;
+    private decimal? _tdee;
+    private string? _userId;
+
+    private readonly ProfileFormModel _model = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var principal = state.User;
+        var user = await UserManager.GetUserAsync(principal);
+        if (user is null)
+        {
+            _error = "Utilisateur introuvable.";
+            _loading = false;
+            return;
+        }
+
+        _userId = user.Id;
+        var profile = await Bus.InvokeAsync<AthleteProfileDto?>(new GetAthleteProfileByUserIdQuery(user.Id));
+        if (profile is not null)
+        {
+            _model.Sport = profile.Sport;
+            _model.Intensity = profile.Intensity;
+            _model.Objective = profile.Objective;
+            _model.WeightKg = profile.WeightKg;
+            _model.HeightCm = profile.HeightCm;
+            _model.IsMale = profile.IsMale;
+            _model.AgeYears = profile.AgeYears;
+            _tdee = profile.EstimatedTdeeKcal;
+        }
+
+        _loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_userId is null)
+            return;
+
+        _busy = true;
+        _error = null;
+        _info = null;
+        try
+        {
+            await Bus.InvokeAsync(new UpsertAthleteProfileCommand(
+                _userId,
+                _model.Sport,
+                _model.Intensity,
+                _model.Objective,
+                _model.WeightKg,
+                _model.HeightCm,
+                _model.IsMale,
+                _model.AgeYears));
+
+            var profile = await Bus.InvokeAsync<AthleteProfileDto?>(new GetAthleteProfileByUserIdQuery(_userId));
+            _tdee = profile?.EstimatedTdeeKcal;
+            _info = "Profil enregistré.";
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed class ProfileFormModel
+    {
+        public SportType Sport { get; set; } = SportType.Other;
+        public TrainingIntensity Intensity { get; set; } = TrainingIntensity.Moderate;
+        public NutritionObjective Objective { get; set; } = NutritionObjective.Maintenance;
+        public decimal WeightKg { get; set; } = 70m;
+        public decimal HeightCm { get; set; } = 175m;
+        public bool IsMale { get; set; } = true;
+        public int AgeYears { get; set; } = 25;
+    }
+}

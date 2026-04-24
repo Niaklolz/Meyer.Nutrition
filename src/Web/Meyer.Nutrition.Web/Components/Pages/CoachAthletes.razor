@@ -1,0 +1,99 @@
+@page "/coach/athletes"
+@attribute [Authorize(Roles = "Coach,Admin")]
+@rendermode InteractiveServer
+@inject IMessageBus Bus
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Mes athlètes — Meyer.Nutrition</PageTitle>
+
+<h1>Mes athlètes</h1>
+
+@if (!string.IsNullOrEmpty(_error))
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+@if (!string.IsNullOrEmpty(_info))
+{
+    <div class="alert alert-success" role="alert">@_info</div>
+}
+
+<section class="mb-4">
+    <h2 class="h4">Attribuer un athlète</h2>
+    <p class="text-muted small">Saisissez l’identifiant utilisateur (Id ASP.NET Identity) de l’athlète.</p>
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label class="form-label">Id utilisateur athlète</label>
+            <input class="form-control" @bind="_athleteUserId" />
+        </div>
+        <div class="col-md-3">
+            <button type="button" class="btn btn-primary w-100" @onclick="AssignAsync" disabled="@_busy">Assigner</button>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2 class="h4">Athlètes suivis</h2>
+    @if (_items.Count == 0)
+    {
+        <p>Aucun athlète assigné pour le moment.</p>
+    }
+    else
+    {
+        <ul class="list-group">
+            @foreach (var a in _items)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>@a.UserId</span>
+                    <span class="badge bg-secondary">@a.Sport — @a.EstimatedTdeeKcal kcal/j</span>
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    private bool _busy;
+    private string? _error;
+    private string? _info;
+    private string? _coachUserId;
+    private string _athleteUserId = string.Empty;
+    private IReadOnlyList<AthleteSummaryDto> _items = [];
+
+    protected override async Task OnInitializedAsync() => await RefreshAsync();
+
+    private async Task RefreshAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = await UserManager.GetUserAsync(state.User);
+        if (user is null)
+            return;
+
+        _coachUserId = user.Id;
+        _items = await Bus.InvokeAsync<IReadOnlyList<AthleteSummaryDto>>(new GetAthletesForCoachQuery(user.Id));
+    }
+
+    private async Task AssignAsync()
+    {
+        if (_coachUserId is null)
+            return;
+
+        _busy = true;
+        _error = null;
+        _info = null;
+        try
+        {
+            await Bus.InvokeAsync(new AssignAthleteToCoachCommand(_coachUserId, _athleteUserId.Trim()));
+            _info = "Athlète assigné.";
+            await RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}
