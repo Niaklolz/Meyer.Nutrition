@@ -12,6 +12,7 @@ using Meyer.Nutrition.UserManagement.Infrastructure.Persistence;
 using Meyer.Nutrition.Web.Components;
 using Meyer.Nutrition.Web.Components.Account;
 using Meyer.Nutrition.Web.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using MongoDB.Driver;
@@ -80,6 +81,15 @@ builder.Host.UseWolverine(opts =>
 builder.Services.AddHostedService<RoleSeedBackgroundService>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    await services.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+    await services.GetRequiredService<FoodDbContext>().Database.MigrateAsync();
+    await services.GetRequiredService<UserManagementDbContext>().Database.MigrateAsync();
+    await services.GetRequiredService<MealPlanningDbContext>().Database.MigrateAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {
