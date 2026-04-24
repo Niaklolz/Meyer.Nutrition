@@ -1,0 +1,62 @@
+@page "/plans"
+@attribute [Authorize(Roles = "Athlete,Coach,Admin")]
+@rendermode InteractiveServer
+@inject IMessageBus Bus
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Plans hebdomadaires — Meyer.Nutrition</PageTitle>
+
+<h1>Plans hebdomadaires</h1>
+
+@if (_loading)
+{
+    <p>Chargement…</p>
+}
+else if (_items.Count == 0)
+{
+    <p>Aucun plan enregistré. Utilisez la page de génération pour créer un brouillon.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr>
+                    <th>Semaine</th>
+                    <th>Repas</th>
+                    <th>Total kcal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in _items)
+                {
+                    <tr>
+                        <td>@p.WeekStart.ToString("yyyy-MM-dd")</td>
+                        <td>@p.MealCount</td>
+                        <td>@p.TotalCalories.ToString("0.##")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+    private IReadOnlyList<WeeklyPlanSummaryDto> _items = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = await UserManager.GetUserAsync(state.User);
+        if (user is null)
+        {
+            _loading = false;
+            return;
+        }
+
+        _items = await Bus.InvokeAsync<IReadOnlyList<WeeklyPlanSummaryDto>>(new GetWeeklyPlansForAthleteQuery(user.Id));
+        _loading = false;
+    }
+}
